@@ -1,17 +1,27 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EK CUP ADDA Smart Billing</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EK CUP ADDA Smart Billing</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
 :root{--bg:#101010;--p:#1b1b1b;--gold:#d7ad55;--line:#383838;--muted:#aaa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f2e9;font:15px system-ui}button,input,select,textarea{font:inherit}button{background:var(--gold);color:#17130b;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}input,select,textarea{background:#111;color:white;border:1px solid #444;border-radius:8px;padding:10px;width:100%}.wrap{max-width:1100px;margin:auto;padding:16px}.panel,.stat,.login{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.login{max-width:420px;margin:10vh auto}.brand{color:var(--gold);font-weight:800;letter-spacing:1px;font-size:20px}.muted{color:var(--muted)}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}.tabs,.actions,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs{margin:15px 0}.tabs button{background:#333;color:white}.tabs button.active{background:var(--gold);color:#17130b}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;color:var(--gold);margin-top:5px}.hide{display:none!important}.row>*{flex:1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--gold);font-size:12px}.msg{color:var(--gold);margin:10px 0}.item{display:grid;grid-template-columns:1fr 70px 90px 35px;gap:8px;align-items:center;margin:8px 0}.menuGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.menuBtn{background:#29251b;color:#f6f2e9;border:1px solid #80652e;text-align:left;min-height:58px;padding:9px}.menuBtn b{display:block;color:var(--gold);margin-top:4px}.menuCategory{color:var(--gold);margin:14px 0 6px;font-size:13px}@media(max-width:700px){.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}.total{font-size:26px;color:var(--gold);font-weight:800}.danger{background:#5a2929;color:white}.secondary{background:#333;color:white}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:10px}.item{grid-template-columns:1fr 55px 75px 30px}}
 </style></head><body>
 <div id="login" class="login"><div class="brand">₹ EK CUP ADDA</div><p class="muted">SMART BILLING • ADMIN LOGIN</p><h2>Welcome back</h2><div class="field"><label>ADMIN EMAIL</label><input id="email" type="email" placeholder="Admin email"></div><div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="Password"></div><button onclick="signIn()" style="width:100%">Sign in</button><p id="loginMsg" class="msg"></p></div>
 <div id="app" class="hide"><div class="wrap"><header class="row"><div class="brand">₹ EK CUP ADDA <small class="muted"> / SMART BILLING</small></div><span id="sync" class="muted">● Connecting</span><button class="secondary" onclick="signOut()">Sign out</button></header>
 <nav class="tabs"><button class="active" onclick="tab('dashboard',this)">Dashboard</button><button onclick="tab('billing',this)">Create Bill</button><button onclick="tab('history',this)">Bill History</button><button onclick="tab('products',this)">Products</button><button onclick="tab('customers',this)">Customers</button></nav>
 <section id="dashboard"><div class="grid"><div class="stat"><small>TOTAL SALES</small><strong id="sales">₹0</strong></div><div class="stat"><small>BILLS</small><strong id="count">0</strong></div><div class="stat"><small>RECEIVED</small><strong id="received">₹0</strong></div><div class="stat"><small>DUE</small><strong id="due">₹0</strong></div></div><div class="panel"><h3>Recent Bills</h3><div id="recent" class="tablewrap"></div></div></section>
-<section id="billing" class="hide"><div class="row" style="align-items:start"><div class="panel" style="flex:1.3"><h3>New Invoice</h3><div class="row"><div class="field"><label>CUSTOMER NAME</label><input id="cname" placeholder="Walk-in Customer"></div><div class="field"><label>PHONE</label><input id="phone" inputmode="tel"></div></div><div class="field"><label>BILL DATE & TIME (AUTO-FILLED)</label><input id="billDateTime" type="datetime-local"></div><h4>Tap an item to add it to the bill</h4><div id="menuItems"></div><div id="items"></div><div class="field"><label>NOTES</label><textarea id="notes"></textarea></div></div><div class="panel" style="flex:1"><h3>Payment Summary</h3><div class="field"><label>DISCOUNT ₹</label><input id="discount" type="number" value="0" min="0" oninput="calc()"></div><div class="field"><label>AMOUNT PAID ₹</label><input id="paid" type="number" value="0" min="0" oninput="calc()"></div><p>Subtotal: <b id="subtotal">₹0.00</b></p><p>Grand Total</p><div id="total" class="total">₹0.00</div><p>Balance Due: <b id="balance">₹0.00</b></p><div class="field"><label>PAYMENT METHOD</label><select id="method"><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select></div><button onclick="saveBill()" style="width:100%">Save Bill</button><p id="billMsg" class="msg"></p></div></div></section>
+<section id="billing" class="hide"><div class="row" style="align-items:start"><div class="panel" style="flex:1.3"><h3>New Invoice</h3><div class="row"><div class="field"><label>CUSTOMER NAME</label><input id="cname" placeholder="Walk-in Customer"></div><div class="field"><label>PHONE</label><input id="phone" inputmode="tel"></div></div><div class="field"><label>BILL DATE & TIME (AUTO-FILLED)</label><input id="billDateTime" type="datetime-local"></div><h4>Tap an item to add it to the bill</h4><div id="menuItems"></div><div id="items"></div><div class="field"><label>NOTES</label><textarea id="notes"></textarea></div></div><div class="panel" style="flex:1"><h3>Payment Summary</h3><div class="field"><label>DISCOUNT ₹</label><input id="discount" type="number" value="0" min="0" oninput="calc()"></div><div class="field"><label>AMOUNT PAID ₹</label><input id="paid" type="number" value="0" min="0" oninput="calc()"></div><p>Subtotal: <b id="subtotal">₹0.00</b></p><p>Grand Total</p><div id="total" class="total">₹0.00</div><p>Balance Due: <b id="balance">₹0.00</b></p><div class="field"><label>PAYMENT METHOD</label><select id="method"><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select></div><button onclick="saveBill()" style="width:100%">Save Bill</button><p id="billMsg" class="msg"></p><div id="sharePanel" class="hide">
+  <p>Bill saved. Share your bill:</p>
+  <div class="actions">
+    <button type="button" onclick="shareWhatsAppText()">WhatsApp Text</button>
+    <button type="button" onclick="shareBillPDF()">Share / Download PDF</button>
+  </div>
+  <p id="shareMsg" class="msg"></p>
+</div>
+</div></div></section>
 <section id="history" class="hide"><div class="panel"><h3>Bill History</h3><input id="search" placeholder="Search invoice/customer..." oninput="renderHistory()"><div id="historyTable" class="tablewrap"></div></div></section>
 <section id="products" class="hide"><div class="panel"><h3>Add Product</h3><div class="row"><div class="field"><label>NAME</label><input id="pname" placeholder="Product name"></div><div class="field"><label>CATEGORY</label><input id="pcat" placeholder="Snacks"></div><div class="field"><label>PRICE ₹</label><input id="price" type="number" min="0"></div><button onclick="addProduct()">Add</button></div><p id="productMsg" class="msg"></p></div><div class="panel"><h3>Products</h3><div id="productTable" class="tablewrap"></div></div></section>
 <section id="customers" class="hide"><div class="panel"><h3>Customers</h3><div id="customerTable" class="tablewrap"></div></div></section><p class="muted" style="text-align:center;font-size:12px">PREMIUM BLACK & GOLD • NON-GST BILLING</p></div></div>
 <script>
 const db=window.supabase.createClient("https://xdgpmurwglvqzaflhpxg.supabase.co","sb_publishable_hMjuN4gDrKxng_fv9KKKGA_YOT-dxX9");
-let products=[],invoices=[],customers=[],items=[];
+let products=[],invoices=[],customers=[],items=[],lastBill=null;
 const cash=n=>"₹"+Number(n||0).toFixed(2),safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function signIn(){let {error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(error){loginMsg.textContent=error.message;return}await boot()}
 async function signOut(){await db.auth.signOut();location.reload()}
@@ -30,8 +40,230 @@ async function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;le
 async function hideProduct(id){if(!confirm("Hide this product? It will no longer appear when creating a new bill."))return;let {error}=await db.from("products").update({is_active:false}).eq("id",id);if(error)alert(error.message);else await load()}
 async function showProduct(id){let {error}=await db.from("products").update({is_active:true}).eq("id",id);if(error)alert(error.message);else await load()}
 async function deleteProduct(id){let p=products.find(x=>x.id===id);if(!p)return;if(!confirm(`Permanently delete "${p.name}"? This cannot be undone. If it is used in an old bill, deletion may be blocked; use Hide instead.`))return;let {error}=await db.from("products").delete().eq("id",id);if(error){alert("Could not delete this product. It may be linked to an existing bill. Use Hide instead.\n"+error.message);return}await load();alert("Product deleted.")}
-async function saveBill(){if(!items.length){billMsg.textContent="Add at least one product.";return}let name=cname.value.trim()||"Walk-in Customer",ph=phone.value.trim(),sub=items.reduce((s,x)=>s+x.qty*x.price,0),d=Math.max(0,+discount.value||0),t=Math.max(0,sub-d),a=Math.min(t,Math.max(0,+paid.value||0)),customer_id=null;if(ph){let {data}=await db.from("customers").select("id").eq("phone",ph).maybeSingle();if(data)customer_id=data.id;else{let z=await db.from("customers").insert({name,phone:ph}).select("id").single();if(z.error){billMsg.textContent=z.error.message;return}customer_id=z.data.id}}
-let chosenDate=document.getElementById("billDateTime").value,invoiceDate=chosenDate?new Date(chosenDate).toISOString():new Date().toISOString();let no="ECA-"+invoiceDate.slice(0,10).replaceAll("-","")+"-"+Date.now().toString().slice(-6),status=a>=t?"paid":a>0?"partial":"unpaid";let z=await db.from("invoices").insert({invoice_number:no,customer_id,customer_name:name,customer_phone:ph||null,invoice_date:invoiceDate,subtotal:sub,discount:d,total:t,amount_paid:a,payment_status:status,notes:notes.value}).select().single();if(z.error){billMsg.textContent=z.error.message;return}let it=await db.from("invoice_items").insert(items.map(x=>({invoice_id:z.data.id,product_id:x.id,item_name:x.name,quantity:x.qty,unit_price:x.price,line_total:x.qty*x.price})));if(it.error){billMsg.textContent="Bill created; item save error: "+it.error.message;return}if(a>0)await db.from("payments").insert({invoice_id:z.data.id,amount:a,method:method.value});billMsg.textContent="Saved: "+no;items=[];["cname","phone","notes"].forEach(id=>document.getElementById(id).value="");discount.value=0;paid.value=0;setBillDateTime();calc();await load()}
-function setBillDateTime(){let d=new Date(),local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);document.getElementById("billDateTime").value=local}
+async function saveBill(){
+if(!items.length){
+billMsg.textContent="Add at least one product.";
+return;
+}
+
+let name=cname.value.trim()||"Walk-in Customer",
+ph=phone.value.trim(),
+sub=items.reduce((s,x)=>s+x.qty*x.price,0),
+d=Math.max(0,+discount.value||0),
+t=Math.max(0,sub-d),
+a=Math.min(t,Math.max(0,+paid.value||0)),
+customer_id=null;
+
+if(ph){
+let {data}=await db.from("customers").select("id").eq("phone",ph).maybeSingle();
+if(data)customer_id=data.id;
+else{
+let z=await db.from("customers").insert({name,phone:ph}).select("id").single();
+if(z.error){billMsg.textContent=z.error.message;return;}
+customer_id=z.data.id;
+}
+}
+
+let chosenDate=billDateTime.value,
+invoiceDate=chosenDate?new Date(chosenDate).toISOString():new Date().toISOString(),
+no="ECA-"+invoiceDate.slice(0,10).replaceAll("-","")+"-"+Date.now().toString().slice(-6),
+status=a>=t?"paid":a>0?"partial":"unpaid",
+savedItems=items.map(x=>({...x}));
+
+let z=await db.from("invoices").insert({
+invoice_number:no,
+customer_id,
+customer_name:name,
+customer_phone:ph||null,
+invoice_date:invoiceDate,
+subtotal:sub,
+discount:d,
+total:t,
+amount_paid:a,
+payment_status:status,
+notes:notes.value
+}).select().single();
+
+if(z.error){billMsg.textContent=z.error.message;return;}
+
+let it=await db.from("invoice_items").insert(savedItems.map(x=>({
+invoice_id:z.data.id,
+product_id:x.id,
+item_name:x.name,
+quantity:x.qty,
+unit_price:x.price,
+line_total:x.qty*x.price
+})));
+
+if(it.error){
+billMsg.textContent="Bill created; item save error: "+it.error.message;
+return;
+}
+
+if(a>0){
+await db.from("payments").insert({
+invoice_id:z.data.id,
+amount:a,
+method:method.value
+});
+}
+
+lastBill={
+invoice_number:no,
+invoice_date:invoiceDate,
+customer_name:name,
+customer_phone:ph,
+subtotal:sub,
+discount:d,
+total:t,
+amount_paid:a,
+balance_due:Math.max(0,t-a),
+payment_status:status,
+payment_method:method.value,
+notes:notes.value,
+items:savedItems
+};
+
+sharePanel.classList.remove("hide");
+shareMsg.textContent="";
+billMsg.textContent="Saved: "+no;
+
+items=[];
+["cname","phone","notes"].forEach(id=>document.getElementById(id).value="");
+discount.value=0;
+paid.value=0;
+setBillDateTime();
+calc();
+await load();
+}
+
+function setBillDateTime(){
+let d=new Date();
+let local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+document.getElementById("billDateTime").value=local;
+}
+
+function shareWhatsAppText(){
+if(!lastBill)return;
+
+let b=lastBill;
+let msg=`*EK CUP ADDA*
+*BILL: ${b.invoice_number}*
+
+Customer: ${b.customer_name}
+Phone: ${b.customer_phone||"-"}
+Date: ${new Date(b.invoice_date).toLocaleString("en-IN")}
+
+*ITEMS*
+${b.items.map(x=>`${x.name} x ${x.qty} = ₹${x.qty*x.price}`).join("\n")}
+
+Subtotal: ₹${b.subtotal}
+Discount: ₹${b.discount}
+*TOTAL: ₹${b.total}*
+Paid: ₹${b.amount_paid}
+Balance: ₹${b.balance_due}
+
+Thank you for visiting!`;
+
+let url="https://wa.me/"+(b.customer_phone?b.customer_phone.replace(/\D/g,""):"")+"?text="+encodeURIComponent(msg);
+window.open(url,"_blank");
+}
+
+function createBillPDF(){
+if(!lastBill)return null;
+
+const {jsPDF}=window.jspdf;
+let pdf=new jsPDF();
+let b=lastBill;
+let y=20;
+
+pdf.setFillColor(8,8,8);
+pdf.rect(0,0,210,297,"F");
+pdf.setTextColor(212,175,55);
+pdf.setFont("helvetica","bold");
+pdf.setFontSize(22);
+pdf.text("EK CUP ADDA",105,y,{align:"center"});
+
+y+=12;
+pdf.setFontSize(12);
+pdf.text("BILL / INVOICE",105,y,{align:"center"});
+y+=15;
+
+pdf.setFontSize(10);
+pdf.text("Bill No: "+b.invoice_number,15,y);
+y+=7;
+pdf.text("Date: "+new Date(b.invoice_date).toLocaleString("en-IN"),15,y);
+y+=7;
+pdf.text("Customer: "+b.customer_name,15,y);
+y+=7;
+pdf.text("Phone: "+(b.customer_phone||"-"),15,y);
+y+=12;
+
+pdf.setDrawColor(212,175,55);
+pdf.line(15,y,195,y);
+y+=9;
+
+pdf.text("ITEM",15,y);
+pdf.text("QTY",125,y);
+pdf.text("PRICE",150,y);
+pdf.text("TOTAL",195,y,{align:"right"});
+y+=7;
+pdf.line(15,y,195,y);
+y+=8;
+
+pdf.setFont("helvetica","normal");
+b.items.forEach(x=>{
+if(y>260){pdf.addPage();y=20;}
+pdf.text(String(x.name).slice(0,35),15,y);
+pdf.text(String(x.qty),125,y);
+pdf.text("Rs. "+x.price,150,y);
+pdf.text("Rs. "+(x.qty*x.price),195,y,{align:"right"});
+y+=9;
+});
+
+y+=5;
+pdf.line(15,y,195,y);
+y+=10;
+pdf.setFont("helvetica","bold");
+pdf.text("Subtotal: Rs. "+b.subtotal,195,y,{align:"right"});
+y+=8;
+pdf.text("Discount: Rs. "+b.discount,195,y,{align:"right"});
+y+=9;
+pdf.setFontSize(14);
+pdf.text("TOTAL: Rs. "+b.total,195,y,{align:"right"});
+y+=9;
+pdf.setFontSize(10);
+pdf.text("Paid: Rs. "+b.amount_paid,195,y,{align:"right"});
+y+=7;
+pdf.text("Balance: Rs. "+b.balance_due,195,y,{align:"right"});
+y+=18;
+pdf.setFontSize(11);
+pdf.text("Thank you for visiting EK CUP ADDA!",105,y,{align:"center"});
+
+return pdf;
+}
+
+async function shareBillPDF(){
+let pdf=createBillPDF();
+if(!pdf)return;
+
+let file=new File(
+[pdf.output("blob")],
+lastBill.invoice_number+".pdf",
+{type:"application/pdf"}
+);
+
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+try{
+await navigator.share({
+files:[file],
+title:"EK CUP ADDA Bill"
+});
+}catch(e){}
+}else{
+pdf.save(lastBill.invoice_number+".pdf");
+shareMsg.textContent="PDF downloaded. Attach it in WhatsApp to share.";
+}
+}
 setBillDateTime();db.auth.getSession().then(({data})=>{if(data.session)boot()});calc();
 </script></body></html>
