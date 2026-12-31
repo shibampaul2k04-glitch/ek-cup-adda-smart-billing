@@ -166,7 +166,7 @@ Balance: ₹${b.balance_due}
 Thank you for visiting!`;
 
 let url="https://wa.me/"+(b.customer_phone?b.customer_phone.replace(/\D/g,""):"")+"?text="+encodeURIComponent(msg);
-window.open(url,"_blank");
+window.location.href=url;
 }
 
 function createBillPDF(){
